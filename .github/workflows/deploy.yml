@@ -9,6 +9,8 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,7 +25,18 @@ jobs:
           npm install
           npm test
 
+      - name: Check if APIFY_TOKEN secret is set
+        id: check_token
+        run: |
+          if [ -n "$APIFY_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "NOTICE: APIFY_TOKEN secret not set yet. Add it under Settings -> Secrets and variables -> Actions, then run this workflow to deploy to Apify."
+          fi
+
       - name: Push Actor to Apify
-        uses: apify/push-actor-action@v2
+        if: steps.check_token.outputs.ready == 'true'
+        uses: apify/push-actor-action@v1
         with:
-          apify-token: ${{ secrets.APIFY_TOKEN }}
+          token: ${{ secrets.APIFY_TOKEN }}
