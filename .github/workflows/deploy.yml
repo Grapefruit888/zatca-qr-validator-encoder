@@ -1,0 +1,29 @@
+name: Deploy to Apify
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies & run unit tests
+        run: |
+          npm install
+          npm test
+
+      - name: Push Actor to Apify
+        uses: apify/push-actor-action@v2
+        with:
+          apify-token: ${{ secrets.APIFY_TOKEN }}

@@ -1,0 +1,53 @@
+{
+  "title": "ZATCA Fatoora QR Input",
+  "description": "Provide one or more invoice objects to encode into ZATCA TLV Base64 QR codes, or provide qrBase64 strings to decode and validate against Saudi Fatoora Phase 1 & Phase 2 rules.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Processing mode",
+      "type": "string",
+      "description": "Choose 'auto' to detect per item (decodes if qrBase64 is present, encodes if invoice fields are present), or force 'decode', 'encode', or 'validate'.",
+      "editor": "select",
+      "enum": ["auto", "decode", "encode", "validate"],
+      "default": "auto"
+    },
+    "strictPhase2": {
+      "title": "Require Phase 2 tags (Tags 6–8)",
+      "type": "boolean",
+      "description": "When enabled, marks a QR code as invalid unless ZATCA Phase 2 cryptographic tags 6 (Invoice Hash), 7 (ECDSA Signature), and 8 (Public Key) are also present.",
+      "default": false
+    },
+    "generateQrSvg": {
+      "title": "Generate QR SVG image markup",
+      "type": "boolean",
+      "description": "When enabled, includes an inline SVG QR code string (`qrSvg`) for every valid encoded or decoded item.",
+      "default": false
+    },
+    "items": {
+      "title": "Invoice or QR items (batch)",
+      "type": "array",
+      "description": "Array of items to process. For decoding/validating, pass `{ \"qrBase64\": \"...\" }`. For encoding, pass `{ \"sellerName\", \"vatNumber\", \"timestamp\", \"invoiceTotal\", \"vatTotal\" }` plus optional Phase 2 fields (`invoiceHash`, `signature`, `publicKey`, `stamp`).",
+      "editor": "json",
+      "default": [
+        {
+          "sellerName": "Al Riyadh Tech LLC",
+          "vatNumber": "310122393500003",
+          "timestamp": "2026-12-26T10:30:00Z",
+          "invoiceTotal": "115.00",
+          "vatTotal": "15.00"
+        }
+      ],
+      "prefill": [
+        {
+          "sellerName": "Al Riyadh Tech LLC",
+          "vatNumber": "310122393500003",
+          "timestamp": "2026-12-26T10:30:00Z",
+          "invoiceTotal": "115.00",
+          "vatTotal": "15.00"
+        }
+      ]
+    }
+  },
+  "required": ["items"]
+}

@@ -1,0 +1,68 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "index": {
+        "type": "integer",
+        "description": "Zero-based index of the input item."
+      },
+      "action": {
+        "type": "string",
+        "description": "Action performed: 'encode', 'decode', or 'validate'."
+      },
+      "valid": {
+        "type": "boolean",
+        "description": "True if the item passed all applicable ZATCA Phase 1/2 validation rules."
+      },
+      "phaseDetected": {
+        "type": "string",
+        "description": "Detected ZATCA QR phase: 'phase1' (tags 1–5), 'phase2' (tags 6–9 present), or 'invalid'."
+      },
+      "qrBase64": {
+        "type": "string",
+        "description": "Encoded or validated ZATCA TLV Base64 string."
+      },
+      "qrSvg": {
+        "type": "string",
+        "description": "Optional inline SVG QR code markup (included when generateQrSvg is true)."
+      },
+      "fields": {
+        "type": "object",
+        "description": "Decoded or normalized ZATCA TLV fields (sellerName, vatNumber, timestamp, invoiceTotal, vatTotal, and optional Phase 2 tags)."
+      },
+      "tags": {
+        "type": "array",
+        "description": "Raw TLV tag entries showing tag number, byte length, and decoded value."
+      },
+      "errors": {
+        "type": "array",
+        "description": "List of validation errors that make the QR code non-compliant."
+      },
+      "warnings": {
+        "type": "array",
+        "description": "Non-fatal compliance warnings (for example, VAT math mismatch or missing optional Phase 2 stamp)."
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "ZATCA QR Results",
+      "transformation": {
+        "fields": ["index", "action", "valid", "phaseDetected", "qrBase64", "errors", "warnings"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "index": { "label": "#", "format": "number" },
+          "action": { "label": "Action", "format": "text" },
+          "valid": { "label": "Valid", "format": "boolean" },
+          "phaseDetected": { "label": "Phase", "format": "text" },
+          "qrBase64": { "label": "TLV Base64", "format": "text" },
+          "errors": { "label": "Errors", "format": "array" },
+          "warnings": { "label": "Warnings", "format": "array" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "zatca-qr-validator-encoder",
+  "version": "1.0.0",
+  "description": "Offline bulk encoder, decoder, and validator for Saudi Arabia ZATCA (Fatoora) Phase 1 & Phase 2 TLV QR codes.",
+  "type": "module",
+  "main": "dist/main.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "test": "npm run build && node dist/test.js",
+    "smoke": "npm run build && node dist/smoke.js"
+  },
+  "dependencies": {
+    "apify": "^3.4.2",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "^5.7.2"
+  }
+}
