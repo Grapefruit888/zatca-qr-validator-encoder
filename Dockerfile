@@ -17,7 +17,7 @@ RUN npm --quiet set progress=false \
     && (npm list --omit=dev --all || true) \
     && rm -rf ~/.npm
 
-COPY --from=builder --chown=myuser:myuser /home/myuser/dist ./dist
+COPY --from=builder --chown=myuser:myuser /usr/src/app/dist ./dist
 COPY --chown=myuser:myuser .actor ./.actor
 
 CMD ["node", "dist/main.js"]
