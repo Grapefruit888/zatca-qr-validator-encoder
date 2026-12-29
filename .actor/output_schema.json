@@ -1,0 +1,12 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "ZATCA QR Validator Encoder output",
+  "properties": {
+    "dataset": {
+      "type": "string",
+      "title": "Results dataset",
+      "description": "Dataset containing the ZATCA QR validation and encoding results.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
