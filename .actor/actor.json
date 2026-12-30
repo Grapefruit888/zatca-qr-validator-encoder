@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "zatca-qr-validator-encoder",
-  "title": "ZATCA Fatoora Phase 1 & 2 TLV QR Encoder, Decoder & Validator",
-  "description": "Offline bulk encoder, decoder, and validator for Saudi Arabia ZATCA (Fatoora) Phase 1 & Phase 2 e-invoice TLV QR codes. Zero scraping, fast Node.js, ready for n8n, Make, API, and MCP AI agents.",
+  "title": "ZATCA QR Code Generator & Validator — Saudi E-Invoice (Fatoora) TLV",
+  "description": "Generate and validate ZATCA-compliant QR codes for Saudi e-invoices (Fatoora). Encode seller name, VAT number, timestamp, invoice total and VAT amount into the official TLV format, or decode an existing QR payload and check it field by field.",
   "version": "1.0",
   "meta": {
     "templateId": "ts-empty"
