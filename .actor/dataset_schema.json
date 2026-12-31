@@ -17,7 +17,7 @@
       },
       "phaseDetected": {
         "type": "string",
-        "description": "Detected ZATCA QR phase: 'phase1' (tags 1–5), 'phase2' (tags 6–9 present), or 'invalid'."
+        "description": "Detected ZATCA QR phase: 'phase1' (tags 1–5), 'phase2' (tags 6–8 present), or 'invalid'. Tag 9 is optional."
       },
       "qrBase64": {
         "type": "string",
