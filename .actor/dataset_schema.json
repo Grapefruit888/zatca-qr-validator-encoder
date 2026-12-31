@@ -1,55 +1,321 @@
 {
   "actorSpecification": 1,
+  "title": "ZATCA QR results",
+  "description": "One dataset item per input invoice or QR payload. Each item reports whether the TLV payload is valid, the detected Fatoora phase, decoded fields, per-tag byte lengths, and the Base64 QR payload.",
   "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
       "index": {
         "type": "integer",
-        "description": "Zero-based index of the input item."
+        "title": "Item index",
+        "description": "Zero-based index of the input item in the items array.",
+        "example": 0
       },
       "action": {
         "type": "string",
-        "description": "Action performed: 'encode', 'decode', or 'validate'."
+        "title": "Action",
+        "description": "Action performed for this item: encode, decode, or validate.",
+        "enum": ["encode", "decode", "validate"],
+        "example": "encode"
       },
       "valid": {
         "type": "boolean",
-        "description": "True if the item passed all applicable ZATCA Phase 1/2 validation rules."
+        "title": "Valid",
+        "description": "True if the item passed all applicable ZATCA Phase 1/2 validation rules.",
+        "example": true
       },
       "phaseDetected": {
         "type": "string",
-        "description": "Detected ZATCA QR phase: 'phase1' (tags 1–5), 'phase2' (tags 6–8 present), or 'invalid'. Tag 9 is optional."
+        "title": "Phase detected",
+        "description": "Detected ZATCA QR phase: phase1 (Tags 1-5), phase2 (Tags 6-8 present), or invalid. Tag 9 is optional.",
+        "enum": ["phase1", "phase2", "invalid"],
+        "example": "phase1"
       },
       "qrBase64": {
-        "type": "string",
-        "description": "Encoded or validated ZATCA TLV Base64 string."
+        "type": ["string", "null"],
+        "title": "TLV Base64",
+        "description": "Encoded or decoded ZATCA TLV Base64 string. Null when encoding failed before a payload could be produced.",
+        "example": "ARXZhdmC2YfZiSDYp9mE2LHZitin2LYCDzMxMDEyMjM5MzUwMDAwMwMUMjAyNi0xMi0yNlQxMDozMDowMFoEBjExNS4wMAUFMTUuMDA="
       },
       "qrSvg": {
         "type": "string",
-        "description": "Optional inline SVG QR code markup (included when generateQrSvg is true)."
+        "title": "QR SVG",
+        "description": "Optional inline SVG QR code markup. Included only when generateQrSvg is true and the item is valid.",
+        "example": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 45 45\">...</svg>"
       },
       "fields": {
         "type": "object",
-        "description": "Decoded or normalized ZATCA TLV fields (sellerName, vatNumber, timestamp, invoiceTotal, vatTotal, and optional Phase 2 tags)."
+        "title": "Decoded fields",
+        "description": "Decoded or normalized ZATCA TLV fields. Phase 1 uses sellerName, vatNumber, timestamp, invoiceTotal, and vatTotal. Phase 2 may also include invoiceHash, signature, publicKey, and stamp.",
+        "properties": {
+          "sellerName": {
+            "type": "string",
+            "title": "Seller name",
+            "description": "Tag 1 seller name as UTF-8 text.",
+            "example": "مقهى الرياض"
+          },
+          "vatNumber": {
+            "type": "string",
+            "title": "VAT number",
+            "description": "Tag 2 Saudi VAT registration number.",
+            "example": "310122393500003"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp",
+            "description": "Tag 3 invoice timestamp.",
+            "example": "2026-12-26T10:30:00Z"
+          },
+          "invoiceTotal": {
+            "type": "string",
+            "title": "Invoice total",
+            "description": "Tag 4 invoice total including VAT.",
+            "example": "115.00"
+          },
+          "vatTotal": {
+            "type": "string",
+            "title": "VAT total",
+            "description": "Tag 5 VAT amount.",
+            "example": "15.00"
+          },
+          "invoiceHash": {
+            "type": "string",
+            "title": "Invoice hash",
+            "description": "Tag 6 Phase 2 XML invoice hash, Base64-encoded.",
+            "example": "c2hhMjU2LXNhbXBsZS1oYXNo"
+          },
+          "signature": {
+            "type": "string",
+            "title": "ECDSA signature",
+            "description": "Tag 7 Phase 2 ECDSA signature, Base64-encoded.",
+            "example": "ZWNkc2Etc2FtcGxlLXNpZw=="
+          },
+          "publicKey": {
+            "type": "string",
+            "title": "ECDSA public key",
+            "description": "Tag 8 Phase 2 ECDSA public key, Base64-encoded.",
+            "example": "ZWNkc2Etc2FtcGxlLXB1YmtleQ=="
+          },
+          "stamp": {
+            "type": "string",
+            "title": "Cryptographic stamp",
+            "description": "Tag 9 Phase 2 cryptographic stamp, Base64-encoded. Optional.",
+            "example": "c2FtcGxlLXN0YW1w"
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "sellerName": "مقهى الرياض",
+          "vatNumber": "310122393500003",
+          "timestamp": "2026-12-26T10:30:00Z",
+          "invoiceTotal": "115.00",
+          "vatTotal": "15.00"
+        }
       },
       "tags": {
         "type": "array",
-        "description": "Raw TLV tag entries showing tag number, byte length, and decoded value."
+        "title": "TLV tags",
+        "description": "Raw TLV tag entries showing tag number, label, byte length, decoded value, and encoding.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "integer",
+              "title": "Tag number",
+              "description": "TLV tag number.",
+              "example": 1
+            },
+            "label": {
+              "type": "string",
+              "title": "Tag label",
+              "description": "Human-readable tag name.",
+              "example": "Seller's Name"
+            },
+            "length": {
+              "type": "integer",
+              "title": "Byte length",
+              "description": "Length of the tag value in bytes.",
+              "example": 21
+            },
+            "value": {
+              "type": "string",
+              "title": "Tag value",
+              "description": "Decoded tag value. UTF-8 for Tags 1-5, Base64 for Tags 6-9 and unknown tags.",
+              "example": "مقهى الرياض"
+            },
+            "encoding": {
+              "type": "string",
+              "title": "Encoding",
+              "description": "How the tag value is represented: utf8 or base64.",
+              "enum": ["utf8", "base64"],
+              "example": "utf8"
+            }
+          },
+          "required": ["tag", "label", "length", "value", "encoding"]
+        },
+        "example": [
+          {
+            "tag": 1,
+            "label": "Seller's Name",
+            "length": 21,
+            "value": "مقهى الرياض",
+            "encoding": "utf8"
+          }
+        ]
       },
       "errors": {
         "type": "array",
-        "description": "List of validation errors that make the QR code non-compliant."
+        "title": "Errors",
+        "description": "Validation errors that make the QR code non-compliant. Empty when valid is true.",
+        "items": {
+          "type": "string"
+        },
+        "example": []
       },
       "warnings": {
         "type": "array",
-        "description": "Non-fatal compliance warnings (for example, VAT math mismatch or missing optional Phase 2 stamp)."
+        "title": "Warnings",
+        "description": "Non-fatal compliance warnings, such as a 15% VAT mismatch or a missing optional Phase 2 stamp.",
+        "items": {
+          "type": "string"
+        },
+        "example": []
       }
-    }
+    },
+    "required": [
+      "index",
+      "action",
+      "valid",
+      "phaseDetected",
+      "qrBase64",
+      "fields",
+      "tags",
+      "errors",
+      "warnings"
+    ]
   },
   "views": {
     "overview": {
-      "title": "ZATCA QR Results",
+      "title": "Overview",
+      "description": "One row per item with validity, detected phase, invoice fields, Base64 payload, errors, and warnings.",
       "transformation": {
-        "fields": ["index", "action", "valid", "phaseDetected", "qrBase64", "errors", "warnings"]
+        "flatten": ["fields"],
+        "fields": [
+          "index",
+          "action",
+          "valid",
+          "phaseDetected",
+          "fields.sellerName",
+          "fields.vatNumber",
+          "fields.timestamp",
+          "fields.invoiceTotal",
+          "fields.vatTotal",
+          "qrBase64",
+          "errors",
+          "warnings"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "index": { "label": "#", "format": "number" },
+          "action": { "label": "Action", "format": "text" },
+          "valid": { "label": "Valid", "format": "boolean" },
+          "phaseDetected": { "label": "Phase", "format": "text" },
+          "fields.sellerName": { "label": "Seller name", "format": "text" },
+          "fields.vatNumber": { "label": "VAT number", "format": "text" },
+          "fields.timestamp": { "label": "Timestamp", "format": "text" },
+          "fields.invoiceTotal": { "label": "Invoice total", "format": "text" },
+          "fields.vatTotal": { "label": "VAT total", "format": "text" },
+          "qrBase64": { "label": "TLV Base64", "format": "text" },
+          "errors": { "label": "Errors", "format": "array" },
+          "warnings": { "label": "Warnings", "format": "array" }
+        }
+      }
+    },
+    "invoiceFields": {
+      "title": "Invoice fields",
+      "description": "Decoded Phase 1 and Phase 2 invoice fields for each item.",
+      "transformation": {
+        "flatten": ["fields"],
+        "fields": [
+          "index",
+          "valid",
+          "phaseDetected",
+          "fields.sellerName",
+          "fields.vatNumber",
+          "fields.timestamp",
+          "fields.invoiceTotal",
+          "fields.vatTotal",
+          "fields.invoiceHash",
+          "fields.signature",
+          "fields.publicKey",
+          "fields.stamp"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "index": { "label": "#", "format": "number" },
+          "valid": { "label": "Valid", "format": "boolean" },
+          "phaseDetected": { "label": "Phase", "format": "text" },
+          "fields.sellerName": { "label": "Seller name", "format": "text" },
+          "fields.vatNumber": { "label": "VAT number", "format": "text" },
+          "fields.timestamp": { "label": "Timestamp", "format": "text" },
+          "fields.invoiceTotal": { "label": "Invoice total", "format": "text" },
+          "fields.vatTotal": { "label": "VAT total", "format": "text" },
+          "fields.invoiceHash": { "label": "Invoice hash", "format": "text" },
+          "fields.signature": { "label": "Signature", "format": "text" },
+          "fields.publicKey": { "label": "Public key", "format": "text" },
+          "fields.stamp": { "label": "Stamp", "format": "text" }
+        }
+      }
+    },
+    "tlvTags": {
+      "title": "TLV tags",
+      "description": "One row per TLV tag, with tag number, byte length, decoded value, and encoding.",
+      "transformation": {
+        "unwind": ["tags"],
+        "fields": [
+          "index",
+          "valid",
+          "tag",
+          "label",
+          "length",
+          "value",
+          "encoding"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "index": { "label": "#", "format": "number" },
+          "valid": { "label": "Valid", "format": "boolean" },
+          "tag": { "label": "Tag", "format": "number" },
+          "label": { "label": "Label", "format": "text" },
+          "length": { "label": "Bytes", "format": "number" },
+          "value": { "label": "Value", "format": "text" },
+          "encoding": { "label": "Encoding", "format": "text" }
+        }
+      }
+    },
+    "details": {
+      "title": "Full details",
+      "description": "Complete dataset item, including nested fields, tags, and optional SVG markup.",
+      "transformation": {
+        "fields": [
+          "index",
+          "action",
+          "valid",
+          "phaseDetected",
+          "qrBase64",
+          "qrSvg",
+          "fields",
+          "tags",
+          "errors",
+          "warnings"
+        ]
       },
       "display": {
         "component": "table",
@@ -59,6 +325,9 @@
           "valid": { "label": "Valid", "format": "boolean" },
           "phaseDetected": { "label": "Phase", "format": "text" },
           "qrBase64": { "label": "TLV Base64", "format": "text" },
+          "qrSvg": { "label": "QR SVG", "format": "text" },
+          "fields": { "label": "Fields", "format": "object" },
+          "tags": { "label": "Tags", "format": "array" },
           "errors": { "label": "Errors", "format": "array" },
           "warnings": { "label": "Warnings", "format": "array" }
         }
