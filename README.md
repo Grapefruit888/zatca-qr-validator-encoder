@@ -2,11 +2,20 @@
 
 Generate and validate ZATCA-compliant QR codes for Saudi e-invoices (Fatoora). Encode seller name, VAT number, timestamp, invoice total and VAT amount into the official TLV format, or decode an existing QR payload and check it field by field.
 
+**Pricing:** $0.002 per QR processed plus the Apify actor-start fee of $0.001 per GB memory.
+
+**Limits:** This Actor does not sign invoices, create invoice XML, or submit anything to ZATCA. It only encodes, decodes, and validates the QR payload data you send.
+
+## Related Actors
+
+- [GCC IBAN, VAT & CR Validator](https://apify.com/marwan2342354/gcc-iban-vat-cr-validator) — check Saudi/GCC IBANs, VAT numbers, and commercial registrations.
+- [ZATCA Phase 2 E-Invoice XML Validator](https://apify.com/marwan2342354/zatca-einvoice-xml-validator) — this QR tool covers Phase 1 QR / TLV payloads; the XML Actor validates the full Phase 2 UBL XML invoice.
+
 ## What it does
 
-- **Encode:** invoice fields into a ZATCA TLV Base64 QR payload — Tags 1–5 for Phase 1, plus Tags 6–9 for Phase 2 (`invoiceHash`, `ecdsaSignature`, `ecdsaPublicKey`, `zatcaSignature`).
+- **Encode:** invoice fields into a ZATCA TLV Base64 QR payload — Tags 1–5 for Phase 1, plus Tags 6–9 for Phase 2 (`invoiceHash`, `signature`, `publicKey`, `stamp`).
 - **Decode:** an existing Base64 TLV payload back into JSON fields, with per-tag byte lengths.
-- **Validate:** Saudi 15-digit VAT format (`3XXXXXXXXXXXXX3`), ISO-8601 timestamp, numeric totals, `vatTotal <= invoiceTotal`, 15% VAT math warnings, and TLV lengths (max 255 bytes per tag). Phase 2 payloads are checked for Tags 6–9; `strictPhase2` also requires Tag 9.
+- **Validate:** Saudi 15-digit VAT format (`3XXXXXXXXXXXXX3`), ISO-8601 timestamp, numeric totals, `vatTotal <= invoiceTotal`, 15% VAT math warnings, and TLV lengths (max 255 bytes per tag). Phase 2 payloads are checked for Tags 6–9. `strictPhase2` requires Tags 6–8; a missing Tag 9 (`stamp`) is reported as a warning.
 - **Optional SVG:** set `generateQrSvg: true` to also get a scannable `qrSvg` for each valid payload.
 - **Bulk / batch:** process many invoices in one run via the `items` array (one output row per item).
 - **Arabic seller names:** full UTF-8 support, so Arabic and English seller names encode and decode correctly.
@@ -29,10 +38,9 @@ Encode one Phase 1 invoice:
   "generateQrSvg": true,
   "items": [
     {
-      "id": "inv-1001",
       "sellerName": "مقهى الرياض",
       "vatNumber": "310122393500003",
-      "timestamp": "2026-01-15T14:30:00Z",
+      "timestamp": "2026-12-26T10:30:00Z",
       "invoiceTotal": "115.00",
       "vatTotal": "15.00"
     }
@@ -40,28 +48,47 @@ Encode one Phase 1 invoice:
 }
 ```
 
-To decode and validate an existing payload, use `"mode": "decode"` with `items: [{ "id": "check-1", "qrBase64": "<base64 TLV payload>" }]`. With `"mode": "auto"` (default), each item is encoded if it has invoice fields and decoded if it has `qrBase64`. For Phase 2 encoding, also pass `invoiceHash`, `ecdsaSignature`, `ecdsaPublicKey` and optionally `zatcaSignature` (all Base64).
-
-## Output example
-
-One dataset row per input item:
+To decode and validate the payload produced by that encode example, run:
 
 ```json
 {
-  "id": "inv-1001",
-  "mode": "encode",
+  "mode": "decode",
+  "items": [
+    {
+      "qrBase64": "ARXZhdmC2YfZiSDYp9mE2LHZitin2LYCDzMxMDEyMjM5MzUwMDAwMwMUMjAyNi0xMi0yNlQxMDozMDowMFoEBjExNS4wMAUFMTUuMDA="
+    }
+  ]
+}
+```
+
+With `"mode": "auto"` (default), each item is encoded if it has invoice fields and decoded if it has `qrBase64`. For Phase 2 encoding, also pass `invoiceHash`, `signature`, `publicKey`, and optionally `stamp` (all Base64).
+
+## Output example
+
+One dataset row per input item. This is the encode result for the Phase 1 example above (`qrSvg` is included when `generateQrSvg` is true):
+
+```json
+{
+  "index": 0,
+  "action": "encode",
   "valid": true,
-  "phase": 1,
-  "qrBase64": "AQ...",
+  "phaseDetected": "phase1",
+  "qrBase64": "ARXZhdmC2YfZiSDYp9mE2LHZitin2LYCDzMxMDEyMjM5MzUwMDAwMwMUMjAyNi0xMi0yNlQxMDozMDowMFoEBjExNS4wMAUFMTUuMDA=",
   "qrSvg": "<svg ...>...</svg>",
-  "decoded": {
+  "fields": {
     "sellerName": "مقهى الرياض",
     "vatNumber": "310122393500003",
-    "timestamp": "2026-01-15T14:30:00Z",
+    "timestamp": "2026-12-26T10:30:00Z",
     "invoiceTotal": "115.00",
     "vatTotal": "15.00"
   },
-  "tagLengths": { "1": 21, "2": 15, "3": 20, "4": 6, "5": 5 },
+  "tags": [
+    { "tag": 1, "label": "Seller's Name", "length": 21, "value": "مقهى الرياض", "encoding": "utf8" },
+    { "tag": 2, "label": "VAT Registration Number", "length": 15, "value": "310122393500003", "encoding": "utf8" },
+    { "tag": 3, "label": "Invoice Timestamp", "length": 20, "value": "2026-12-26T10:30:00Z", "encoding": "utf8" },
+    { "tag": 4, "label": "Invoice Total (with VAT)", "length": 6, "value": "115.00", "encoding": "utf8" },
+    { "tag": 5, "label": "VAT Total", "length": 5, "value": "15.00", "encoding": "utf8" }
+  ],
   "errors": [],
   "warnings": []
 }
@@ -71,15 +98,15 @@ Invalid items return `valid: false` with human-readable `errors` and `warnings` 
 
 ## Pricing
 
-Pay per result: **$0.001 per Actor start + $0.002 per QR processed**. For example, 1,000 invoices in one run cost about **$2.00 + starts** ($0.001 for the start, plus 1,000 × $0.002). Batching many items into one run avoids repeated start fees.
+Pay per event: **$0.002 per QR processed**, plus the Apify actor-start fee of **$0.001 per GB of memory** (minimum 1 GB). For example, 1,000 invoices in one run at the default 1 GB cost about **$2.00 + $0.001**. Batching many items into one run avoids repeated start fees.
 
 ## FAQ
 
-**Does it submit invoices to ZATCA?** No. It only encodes, decodes and validates QR payloads offline. It does not clear, report or submit invoices to ZATCA, and it does not create invoice XML or cryptographic stamps — you supply Phase 2 hash/signature values if you have them.
+**Does it submit invoices to ZATCA?** No. It only encodes, decodes and validates QR payloads offline. It does not sign invoices, create invoice XML, or clear, report, or submit invoices to ZATCA. You supply Phase 2 hash/signature values if you have them.
 
 **Are Arabic seller names supported?** Yes. Seller names are handled as UTF-8, so Arabic names encode and decode correctly.
 
-**Phase 1 or Phase 2?** Both. Tags 1–5 are Phase 1; adding Tags 6–9 makes it Phase 2. Set `strictPhase2: true` to require Tag 9 (`zatcaSignature`).
+**Phase 1 or Phase 2?** Both. Tags 1–5 are Phase 1. Adding Tags 6–8 (`invoiceHash`, `signature`, `publicKey`) makes it Phase 2; Tag 9 (`stamp`) is optional. Set `strictPhase2: true` to require Tags 6–8. A missing Tag 9 is a warning, including in strict mode.
 
 **Can I process many invoices at once?** Yes — pass them all in the `items` array and get one output row per item.
 

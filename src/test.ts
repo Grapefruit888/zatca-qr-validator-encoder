@@ -67,6 +67,24 @@ const p1UnderStrict = decodeZatcaTlv(3, p1Encoded.qrBase64!, 'validate', true);
 assert.equal(p1UnderStrict.valid, false);
 assert.ok(p1UnderStrict.errors.some((e) => e.includes('Tag 6')));
 
+const p2WithoutStamp = encodeZatcaTlv(
+    2,
+    {
+        sellerName: 'Al Riyadh Tech LLC',
+        vatNumber: '310122393500003',
+        timestamp: '2026-12-26T10:30:00Z',
+        invoiceTotal: '115.00',
+        vatTotal: '15.00',
+        invoiceHash: Buffer.from('sha256-sample-hash').toString('base64'),
+        signature: Buffer.from('ecdsa-sample-sig').toString('base64'),
+        publicKey: Buffer.from('ecdsa-sample-pubkey').toString('base64'),
+    },
+    true,
+);
+assert.equal(p2WithoutStamp.valid, true);
+assert.equal(p2WithoutStamp.phaseDetected, 'phase2');
+assert.ok(p2WithoutStamp.warnings.some((w) => w.includes('Tag 9')));
+
 // 4. Invalid VAT number
 const badVat = encodeZatcaTlv(
     4,
@@ -102,4 +120,28 @@ const vatWarn = encodeZatcaTlv(
 assert.equal(vatWarn.valid, true);
 assert.ok(vatWarn.warnings.some((w) => w.includes('15%')));
 
-console.log('ALL 6 ZATCA TLV UNIT TEST GROUPS PASSED');
+// 7. Documented README encode/decode example payload
+const readmePayload =
+    'ARXZhdmC2YfZiSDYp9mE2LHZitin2LYCDzMxMDEyMjM5MzUwMDAwMwMUMjAyNi0xMi0yNlQxMDozMDowMFoEBjExNS4wMAUFMTUuMDA=';
+const readmeEncoded = encodeZatcaTlv(
+    7,
+    {
+        sellerName: 'مقهى الرياض',
+        vatNumber: '310122393500003',
+        timestamp: '2026-12-26T10:30:00Z',
+        invoiceTotal: '115.00',
+        vatTotal: '15.00',
+    },
+    false,
+);
+assert.equal(readmeEncoded.valid, true);
+assert.equal(readmeEncoded.qrBase64, readmePayload);
+const readmeDecoded = decodeZatcaTlv(7, readmePayload, 'decode', false);
+assert.equal(readmeDecoded.valid, true);
+assert.equal(readmeDecoded.fields.sellerName, 'مقهى الرياض');
+assert.equal(readmeDecoded.fields.vatNumber, '310122393500003');
+assert.equal(readmeDecoded.fields.timestamp, '2026-12-26T10:30:00Z');
+assert.equal(readmeDecoded.fields.invoiceTotal, '115.00');
+assert.equal(readmeDecoded.fields.vatTotal, '15.00');
+
+console.log('ALL 7 ZATCA TLV UNIT TEST GROUPS PASSED');

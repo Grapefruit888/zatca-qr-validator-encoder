@@ -1,12 +1,13 @@
 {
   "actorOutputSchemaVersion": 1,
-  "title": "ZATCA QR Validator Encoder output",
+  "title": "ZATCA QR results",
+  "description": "Each processed invoice or QR payload is stored as one item in the default dataset.",
   "properties": {
     "dataset": {
       "type": "string",
-      "title": "Results dataset",
-      "description": "Dataset containing the ZATCA QR validation and encoding results.",
-      "template": "{{links.apiDefaultDatasetUrl}}/items"
+      "title": "ZATCA QR results",
+      "description": "One dataset row per input item, including validity, detected phase, decoded fields, TLV tags, Base64 payload, errors, warnings, and optional SVG markup.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
     }
   }
 }

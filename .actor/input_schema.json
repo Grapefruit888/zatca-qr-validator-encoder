@@ -10,19 +10,24 @@
       "description": "Choose 'auto' to detect per item (decodes if qrBase64 is present, encodes if invoice fields are present), or force 'decode', 'encode', or 'validate'.",
       "editor": "select",
       "enum": ["auto", "decode", "encode", "validate"],
-      "default": "auto"
+      "default": "auto",
+      "prefill": "encode",
+      "example": "encode"
     },
     "strictPhase2": {
       "title": "Require Phase 2 tags (Tags 6–8)",
       "type": "boolean",
-      "description": "When enabled, marks a QR code as invalid unless ZATCA Phase 2 cryptographic tags 6 (Invoice Hash), 7 (ECDSA Signature), and 8 (Public Key) are also present.",
-      "default": false
+      "description": "When enabled, marks a QR code as invalid unless ZATCA Phase 2 cryptographic tags 6 (Invoice Hash), 7 (ECDSA Signature / `signature`), and 8 (Public Key / `publicKey`) are present. Tag 9 (`stamp`) is optional; if it is missing, the Actor returns a warning.",
+      "default": false,
+      "example": false
     },
     "generateQrSvg": {
       "title": "Generate QR SVG image markup",
       "type": "boolean",
       "description": "When enabled, includes an inline SVG QR code string (`qrSvg`) for every valid encoded or decoded item.",
-      "default": false
+      "default": false,
+      "prefill": true,
+      "example": true
     },
     "items": {
       "title": "Invoice or QR items (batch)",
@@ -31,7 +36,7 @@
       "editor": "json",
       "default": [
         {
-          "sellerName": "Al Riyadh Tech LLC",
+          "sellerName": "مقهى الرياض",
           "vatNumber": "310122393500003",
           "timestamp": "2026-12-26T10:30:00Z",
           "invoiceTotal": "115.00",
@@ -40,7 +45,16 @@
       ],
       "prefill": [
         {
-          "sellerName": "Al Riyadh Tech LLC",
+          "sellerName": "مقهى الرياض",
+          "vatNumber": "310122393500003",
+          "timestamp": "2026-12-26T10:30:00Z",
+          "invoiceTotal": "115.00",
+          "vatTotal": "15.00"
+        }
+      ],
+      "example": [
+        {
+          "sellerName": "مقهى الرياض",
           "vatNumber": "310122393500003",
           "timestamp": "2026-12-26T10:30:00Z",
           "invoiceTotal": "115.00",
