@@ -6,7 +6,10 @@ Generate and validate ZATCA-compliant QR codes for Saudi e-invoices (Fatoora). E
 
 **Limits:** This Actor does not sign invoices, create invoice XML, or submit anything to ZATCA. It only encodes, decodes, and validates the QR payload data you send.
 
-Need to check Saudi/GCC IBANs, VAT numbers, or commercial registrations? See the sibling Actor: [GCC IBAN, VAT & CR Validator](https://apify.com/marwan2342354/gcc-iban-vat-cr-validator).
+## Related Actors
+
+- [GCC IBAN, VAT & CR Validator](https://apify.com/marwan2342354/gcc-iban-vat-cr-validator) — check Saudi/GCC IBANs, VAT numbers, and commercial registrations.
+- [ZATCA Phase 2 E-Invoice XML Validator](https://apify.com/marwan2342354/zatca-einvoice-xml-validator) — this QR tool covers Phase 1 QR / TLV payloads; the XML Actor validates the full Phase 2 UBL XML invoice.
 
 ## What it does
 
